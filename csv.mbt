@@ -158,3 +158,44 @@ pub fn parse(input : String) -> Result[Array[Array[String]], CsvError] {
     }
   }
 }
+
+///|
+/// Whether a field must be quoted when serialized.
+fn needs_quotes(field : String) -> Bool {
+  for c in field {
+    if c == ',' || c == '"' || c == '\n' || c == '\r' {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// Serialize rows back to CSV text. Fields containing a comma, quote or
+/// newline are quoted and inner quotes are doubled. Records are separated
+/// by `\n` and the output ends with a trailing newline when non-empty.
+pub fn stringify(rows : Array[Array[String]]) -> String {
+  let out = StringBuilder()
+  for row in rows {
+    for index, field in row {
+      if index > 0 {
+        out.write_char(',')
+      }
+      if needs_quotes(field) {
+        out.write_char('"')
+        for c in field {
+          if c == '"' {
+            out.write_string("\"\"")
+          } else {
+            out.write_char(c)
+          }
+        }
+        out.write_char('"')
+      } else {
+        out.write_string(field)
+      }
+    }
+    out.write_char('\n')
+  }
+  out.to_string()
+}
