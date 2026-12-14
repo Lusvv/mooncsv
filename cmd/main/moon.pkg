@@ -1,0 +1,5 @@
+import {
+  "Lusvv/mooncsv",
+}
+
+pkgtype(kind: "executable")
