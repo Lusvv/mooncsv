@@ -52,3 +52,35 @@ pub fn Table::column_index(self : Table, name : String) -> Int32? {
   }
   None
 }
+
+///|
+/// Keep only the named columns, in the given order.
+/// Unknown column names are ignored.
+pub fn Table::select(self : Table, names : Array[String]) -> Table {
+  let indices : Array[Int32] = []
+  let headers : Array[String] = []
+  for name in names {
+    match self.column_index(name) {
+      Some(index) => {
+        indices.push(index)
+        headers.push(name)
+      }
+      None => ()
+    }
+  }
+  let rows = self.rows.map(row => indices.map(index => row[index]))
+  { headers, rows, }
+}
+
+///|
+/// Keep rows whose `column` field equals `value`.
+/// An unknown column yields an empty table with the same headers.
+pub fn Table::filter_eq(self : Table, column : String, value : String) -> Table {
+  match self.column_index(column) {
+    None => { headers: self.headers, rows: [], }
+    Some(index) => {
+      let rows = self.rows.filter(row => row[index] == value)
+      { headers: self.headers, rows, }
+    }
+  }
+}
