@@ -31,3 +31,33 @@ test "parse CRLF and BOM" {
 test "parse empty fields" {
   assert_eq(parse("a,,c\n,,\n"), Ok([["a", "", "c"], ["", "", ""]]))
 }
+
+///|
+test "unterminated quote is an error" {
+  match parse("a,\"b\n") {
+    Err(e) => assert_eq(e.message, "unterminated quoted field")
+    Ok(_) => assert_true(false)
+  }
+}
+
+///|
+test "stray character after closing quote is an error" {
+  match parse("\"a\"x,b\n") {
+    Err(e) => assert_eq(e.message, "unexpected character after closing quote")
+    Ok(_) => assert_true(false)
+  }
+}
+
+///|
+test "stringify quotes only when needed" {
+  assert_eq(
+    stringify([["a", "b,c"], ["say \"hi\"", "plain"]]),
+    "a,\"b,c\"\n\"say \"\"hi\"\"\",plain\n",
+  )
+}
+
+///|
+test "parse/stringify round trip" {
+  let rows = [["city", "note"], ["Wuhan", "hot, humid"], ["Beijing", "dry"]]
+  assert_eq(parse(stringify(rows)), Ok(rows))
+}
