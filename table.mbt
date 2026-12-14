@@ -84,3 +84,66 @@ pub fn Table::filter_eq(self : Table, column : String, value : String) -> Table 
     }
   }
 }
+
+///|
+/// Sort rows by a column using plain string ordering.
+/// The sort is stable: equal keys keep their original relative order.
+/// An unknown column returns the table unchanged.
+pub fn Table::sort_by(
+  self : Table,
+  column : String,
+  ascending~ : Bool = true,
+) -> Table {
+  match self.column_index(column) {
+    None => self
+    Some(index) => {
+      // Insertion sort: simple, stable, and plenty for hackathon-sized data.
+      let sorted : Array[Array[String]] = []
+      for row in self.rows {
+        let mut pos = sorted.length()
+        let mut j = 0
+        while j < sorted.length() {
+          let before = if ascending {
+            row[index] < sorted[j][index]
+          } else {
+            row[index] > sorted[j][index]
+          }
+          if before {
+            pos = j
+            break
+          }
+          j += 1
+        }
+        sorted.insert(pos, row)
+      }
+      { headers: self.headers, rows: sorted, }
+    }
+  }
+}
+
+///|
+/// Count occurrences of each distinct value in a column, in first-seen
+/// order. An unknown column yields an empty array.
+pub fn Table::count_by(self : Table, column : String) -> Array[(String, Int32)] {
+  match self.column_index(column) {
+    None => []
+    Some(index) => {
+      let counts : Array[(String, Int32)] = []
+      for row in self.rows {
+        let value = row[index]
+        let mut found = false
+        for k in 0..<counts.length() {
+          if counts[k].0 == value {
+            counts[k] = (value, counts[k].1 + 1)
+            found = true
+            break
+          }
+        }
+        if !found {
+          counts.push((value, 1))
+        }
+      }
+      counts
+    }
+  }
+}
