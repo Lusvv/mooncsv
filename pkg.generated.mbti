@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Lusvv/mooncsv"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parse(String) -> Result[Array[Array[String]], CsvError]
+
+pub fn stringify(Array[Array[String]]) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct CsvError {
+  message : String
+  line : Int32
+  column : Int32
+}
+
+#derive(Eq)
+type State
+
+#derive(Eq, @debug.Debug)
+pub struct Table {
+  headers : Array[String]
+  rows : Array[Array[String]]
+}
+pub fn Table::column_index(Self, String) -> Int32?
+pub fn Table::count_by(Self, String) -> Array[(String, Int32)]
+pub fn Table::filter_eq(Self, String, String) -> Self
+pub fn Table::from_csv(String) -> Result[Self, CsvError]
+pub fn Table::select(Self, Array[String]) -> Self
+pub fn Table::sort_by(Self, String, ascending? : Bool) -> Self
+pub fn Table::to_csv(Self) -> String
+
+// Type aliases
+
+// Traits
